@@ -4,6 +4,7 @@ import { FileWatcher } from "./fileWatcher";
 import { ProjectManager } from "../services/projectManager";
 import { GitService } from "../services/gitService";
 import { ContainerManager } from "../services/containerManager";
+import { setPreviewPort } from "../services/previewProxy";
 
 export function setupSocketHandlers(io: Server) {
   const projectManager = new ProjectManager();
@@ -222,8 +223,9 @@ export function setupSocketHandlers(io: Server) {
     // Preview events
     socket.on("preview:start", ({ projectId, port: devPort }, callback) => {
       const url = `/preview/${projectId}/`;
-      // Store the mapping of projectId to port
+      // Store the port mapping in both the container manager and the reverse proxy
       containerManager.setDevPort(projectId, devPort);
+      setPreviewPort(projectId, devPort);
       socket.emit("preview:ready", { port: devPort, url });
       callback(url);
     });
